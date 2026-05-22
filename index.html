@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Game Map</title>
+<style>
+    body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #222;
+        color: white;
+        font-family: Arial, sans-serif;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin-bottom: 20px;
+    }
+
+    /* Game Map */
+    .game-map {
+        position: relative;
+        width: 600px;
+        height: 400px;
+        background-color: #444;
+        border: 3px solid #fff;
+        overflow: hidden;
+    }
+
+    /* Player */
+    .player {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        background-color: red;
+        top: 180px;
+        left: 280px;
+        border-radius: 5px;
+    }
+
+    /* Moving object */
+    .motion {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        background-color: green;
+        top: 50px;
+        left: 0;
+        border-radius: 5px;
+    }
+
+    /* Score display */
+    .score {
+        margin-top: 15px;
+        font-size: 1.2em;
+    }
+</style>
+</head>
+<body>
+
+<h1>Mini Game</h1>
+<p>Use arrow keys to move the red square. Touch the green square to gain points!</p>
+
+<div class="game-map" id="gameMap">
+    <div class="player" id="player"></div>
+    <div class="motion" id="motion"></div>
+</div>
+
+<div class="score">Score: <span id="scoreValue">0</span></div>
+
+<script>
+    const player = document.getElementById('player');
+    const motion = document.getElementById('motion');
+    const gameMap = document.getElementById('gameMap');
+    const scoreDisplay = document.getElementById('scoreValue');
+
+    let score = 0;
+
+    // Player position
+    let playerPos = { top: 180, left: 280 };
+    const speed = 5;
+
+    // Keys pressed
+    const keys = { ArrowUp:false, ArrowDown:false, ArrowLeft:false, ArrowRight:false };
+
+    // Motion object position and direction
+    let motionPos = { top: 50, left: 0 };
+    let motionSpeed = 3;
+
+    // Event listeners for keyboard
+    document.addEventListener('keydown', (e) => {
+        if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+    });
+
+    // Collision detection
+    function isColliding(a, b) {
+        const rectA = a.getBoundingClientRect();
+        const rectB = b.getBoundingClientRect();
+        return !(
+            rectA.top > rectB.bottom ||
+            rectA.bottom < rectB.top ||
+            rectA.left > rectB.right ||
+            rectA.right < rectB.left
+        );
+    }
+
+    function update() {
+        // Player movement
+        if (keys.ArrowUp) playerPos.top -= speed;
+        if (keys.ArrowDown) playerPos.top += speed;
+        if (keys.ArrowLeft) playerPos.left -= speed;
+        if (keys.ArrowRight) playerPos.left += speed;
+
+        // Keep player inside map
+        if (playerPos.top < 0) playerPos.top = 0;
+        if (playerPos.left < 0) playerPos.left = 0;
+        if (playerPos.top > gameMap.clientHeight - player.clientHeight) playerPos.top = gameMap.clientHeight - player.clientHeight;
+        if (playerPos.left > gameMap.clientWidth - player.clientWidth) playerPos.left = gameMap.clientWidth - player.clientWidth;
+
+        player.style.top = playerPos.top + 'px';
+        player.style.left = playerPos.left + 'px';
+
+        // Motion object movement (horizontal)
+        motionPos.left += motionSpeed;
+        if (motionPos.left > gameMap.clientWidth - motion.clientWidth || motionPos.left < 0) {
+            motionSpeed *= -1; // reverse direction
+        }
+        motion.style.left = motionPos.left + 'px';
+
+        // Check collision
+        if (isColliding(player, motion)) {
+            score += 1;
+            scoreDisplay.textContent = score;
+
+            // Move motion object to a random new position
+            motionPos.top = Math.random() * (gameMap.clientHeight - motion.clientHeight);
+            motionPos.left = Math.random() * (gameMap.clientWidth - motion.clientWidth);
+        }
+
+        requestAnimationFrame(update);
+    }
+
+    update(); // start game loop
+</script>
+
+</body>
+</html>
